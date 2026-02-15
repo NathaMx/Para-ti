@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Un Ramo para ti</title>
+    <style>
+        body { 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            /* Fondo con degradado cálido y romántico */
+            background: linear-gradient(135deg, #d97676 0%, #e0a7a7 100%);
+            background: linear-gradient(to bottom, #c976c5 0%, #bc82d3 100%);
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        canvas { 
+            max-width: 100%;
+            height: auto;
+        }
+        h1 {
+            color: #702a8c; 
+            margin-bottom: 5px;
+            opacity: 0;
+            transition: opacity 2.5s ease-in-out;
+            font-weight: 400;
+            letter-spacing: 2px;
+            text-align: center;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+        }
+    </style>
+</head>
+<body>
+
+    <h1 id="mensaje">¡Feliz Día del Cariño! 💐</h1>
+    <canvas id="flowerCanvas" width="800" height="700"></canvas>
+
+    <script>
+        const canvas = document.getElementById('flowerCanvas');
+        const ctx = canvas.getContext('2d');
+        const mensaje = document.getElementById('mensaje');
+
+        let progreso = 0;
+        let tiempoViento = 0; // Variable para la brisa continua
+        const centroX = canvas.width / 2;
+        const baseY = canvas.height - 80; 
+
+        // --- FUNCIONES DE DIBUJO ---
+        function dibujarTallo(longitud, ancho, color) {
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(10, -longitud / 2, 0, -longitud);
+            ctx.lineWidth = ancho;
+            ctx.strokeStyle = color;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+        }
+
+        function dibujarFollaje(x, y, angulo, escala) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angulo * Math.PI / 180);
+            ctx.scale(escala, escala);
+            dibujarTallo(350, 4, '#22543d'); 
+            ctx.fillStyle = '#2f855a';
+            for(let i = 50; i < 320; i += 25) {
+                ctx.beginPath();
+                ctx.ellipse(0, -i, 6, 16, Math.PI/4, 0, Math.PI*2);
+                ctx.fill();
+                 ctx.beginPath();
+                ctx.ellipse(0, -i, 6, 16, -Math.PI/4, 0, Math.PI*2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function dibujarFlorSimple(dx, dy) {
+            ctx.save();
+            ctx.translate(dx, dy);
+            ctx.fillStyle = '#ffffff';
+            for (let i = 0; i < 5; i++) {
+                ctx.beginPath();
+                ctx.ellipse(0, -8, 4, 10, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.rotate(Math.PI * 2 / 5);
+            }
+            ctx.beginPath();
+            ctx.arc(0, 0, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#ecc94b';
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function dibujarFlorecilla(x, y, angulo, escala) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angulo * Math.PI / 180);
+            ctx.scale(escala, escala);
+            dibujarTallo(320, 3, '#718096'); 
+            ctx.translate(0, -320); 
+            dibujarFlorSimple(0, 0);
+            dibujarFlorSimple(-20, 20);
+            dibujarFlorSimple(20, 20);
+            dibujarFlorSimple(-35, 45);
+            dibujarFlorSimple(35, 45);
+            ctx.restore();
+        }
+
+        function dibujarTulipan(x, y, angulo, escala, colorPrincipal, colorSombra) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angulo * Math.PI / 180);
+            ctx.scale(escala, escala);
+            dibujarTallo(300, 9, '#2f855a');
+            ctx.beginPath();
+            ctx.moveTo(0, -80);
+            ctx.quadraticCurveTo(-60, -130, -30, -220);
+            ctx.quadraticCurveTo(20, -150, 0, -100);
+            ctx.fillStyle = '#38a169';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(0, -120);
+            ctx.quadraticCurveTo(60, -170, 30, -260);
+            ctx.quadraticCurveTo(-20, -190, 0, -140);
+            ctx.fillStyle = '#2f855a';
+            ctx.fill();
+            ctx.translate(0, -300); 
+            ctx.fillStyle = colorPrincipal;
+            ctx.beginPath();
+            ctx.moveTo(0, 60); 
+            ctx.bezierCurveTo(-50, 60, -50, -50, -25, -80); 
+            ctx.lineTo(0, -40); 
+            ctx.lineTo(25, -80); 
+            ctx.bezierCurveTo(50, -50, 50, 60, 0, 60); 
+            ctx.fill();
+            ctx.fillStyle = colorSombra; 
+            ctx.beginPath();
+            ctx.moveTo(0, 60);
+            ctx.bezierCurveTo(-35, 60, -35, -40, -15, -70);
+            ctx.lineTo(0, -40);
+            ctx.lineTo(0, 60);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function dibujarLazo() {
+            ctx.save();
+            ctx.translate(0, -30);
+            ctx.fillStyle = '#fbb6ce'; 
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(-50, -40, -60, 40, 0, 0);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(50, -40, 60, 40, 0, 0);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(-20, 60);
+            ctx.lineTo(-5, 55);
+            ctx.lineTo(0, 0);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(20, 60);
+            ctx.lineTo(5, 55);
+            ctx.lineTo(0, 0);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(0, 0, 8, 0, Math.PI * 2);
+            ctx.fillStyle = '#f687b3';
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // --- COMPOSICIÓN DEL RAMO ---
+        // Extraemos esto para poder llamarlo tanto en el crecimiento como en la brisa
+        function renderizarRamo() {
+            dibujarFollaje(0, 0, -45, 0.9);
+            dibujarFollaje(0, 0, 45, 0.9);
+            dibujarFollaje(0, 0, -25, 1.0);
+            dibujarFollaje(0, 0, 25, 1.0);
+            dibujarFollaje(0, 0, 0, 1.1);
+
+            dibujarFlorecilla(0, 0, -35, 0.85);
+            dibujarFlorecilla(0, 0, 35, 0.85);
+            dibujarFlorecilla(0, 0, -15, 0.95);
+            dibujarFlorecilla(0, 0, 15, 0.95);
+
+            dibujarTulipan(0, 0, -32, 0.75, '#f687b3', '#d53f8c'); 
+            dibujarTulipan(0, 0, 32, 0.75, '#f687b3', '#d53f8c');
+            dibujarTulipan(0, 0, -16, 0.9, '#ed64a6', '#b83280');
+            dibujarTulipan(0, 0, 16, 0.9, '#ed64a6', '#b83280');
+            dibujarTulipan(0, 0, 0, 1.05, '#d53f8c', '#97266d');
+
+            dibujarLazo();
+        }
+
+        // --- BUCLE DE ANIMACIÓN 1: CRECIMIENTO ---
+        function animarCrecimiento() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.save();
+            ctx.translate(centroX, baseY);
+            ctx.scale(progreso, progreso);
+            
+            renderizarRamo();
+
+            ctx.restore();
+
+            if (progreso < 1) {
+                progreso += (1 - progreso) * 0.025; 
+                if(progreso > 0.999) progreso = 1; 
+                requestAnimationFrame(animarCrecimiento);
+            } else {
+                mensaje.style.opacity = 1;
+                // Una vez que crece por completo, iniciamos la brisa
+                requestAnimationFrame(animarBrisa);
+            }
+        }
+
+        // --- BUCLE DE ANIMACIÓN 2: BRISA CONTINUA ---
+        function animarBrisa() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.save();
+            ctx.translate(centroX, baseY);
+            
+            // Calculamos un ángulo de balanceo usando seno
+            // El 1.5 es la intensidad del viento (grados máximos de inclinación)
+            let balanceo = Math.sin(tiempoViento) * 1.5; 
+            ctx.rotate(balanceo * Math.PI / 180);
+            
+            renderizarRamo();
+
+            ctx.restore();
+            
+            tiempoViento += 0.015; // Velocidad del viento
+            requestAnimationFrame(animarBrisa);
+        }
+
+        // Iniciar
+        animarCrecimiento();
+    </script>
+</body>
+</html>
